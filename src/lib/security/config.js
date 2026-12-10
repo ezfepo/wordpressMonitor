@@ -12,6 +12,7 @@ const DEFAULTS = {
   // mu-plugins that are legitimate on every site.
   allowedMuPlugins: [
     'hostinger-auto-updates.php',
+    'hostinger-preview-domain.php',
     'installatron_hide_status_test.php',
     '_patchstack.php',
     'index.php'

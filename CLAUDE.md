@@ -124,7 +124,7 @@ the corresponding commands (e.g. how to run a single test).
     "unknown" info, inactive plugin = warn, inactive theme = info).
   - Config: defaults in `lib/security/config.js`, overridden by `config.json` `security` and then by the
     same keys in a site's `sites.json` entry (arrays are merged). Keys: `expectedAdmins` (default 1),
-    `allowedMuPlugins` (default hostinger-auto-updates.php, installatron_hide_status_test.php,
+    `allowedMuPlugins` (default hostinger-auto-updates.php, hostinger-preview-domain.php (Hostinger-managed, documented at docs.hostinger.com), installatron_hide_status_test.php,
     _patchstack.php, index.php; e.g. add `gd-system-plugin` per site if legitimate), `iocPatterns`,
     `allowedUploadsPhp`, `allowedTelegramPlugins`, `codeScanIgnore`, `codeScanKnownFalsePositives`,
     `dbScanMaxResults` / `dbScanAllowedDomains` / `dbScanIgnoreOptionPrefixes` / `dbScanIgnoreMetaPrefixes`,

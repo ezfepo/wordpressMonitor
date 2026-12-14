@@ -17,7 +17,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { Client } = require('ssh2');
 
-const ROOT = path.resolve(__dirname, '..');
+const { ROOT } = require('./lib/root');
 const SITES_FILE = path.join(ROOT, 'sites.json');
 const TCP_TIMEOUT_MS = 10000;
 const SSH_READY_TIMEOUT_MS = 20000;

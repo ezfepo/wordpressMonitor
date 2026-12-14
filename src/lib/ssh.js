@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('ssh2');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { ROOT } = require('./root');
 const SITES_FILE = path.join(ROOT, 'sites.json');
 const SSH_READY_TIMEOUT_MS = 20000;
 const COMMAND_TIMEOUT_MS = 300000;

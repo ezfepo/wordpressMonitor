@@ -26,7 +26,7 @@ const path = require('node:path');
 const { Client } = require('ssh2');
 const hostinger = require('./lib/hostinger');
 
-const ROOT = path.resolve(__dirname, '..');
+const { ROOT } = require('./lib/root');
 const BEGIN = '# BEGIN wordpressMonitor security headers';
 const END = '# END wordpressMonitor security headers';
 const ADMIN_PATHS = '^/(wp-admin/|wp-login\\.php)';

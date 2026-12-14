@@ -3,7 +3,8 @@
 # Usage:  run-daily-update.ps1 [-Mode all|wp|security|secdry|secbaseline|dmarc|dryrun|dmarcdry] [-Check <id>]
 # Without -Mode it shows a menu; pressing Enter runs option 1 (everything).
 #
-# Every mode runs plain Node scripts; Claude Code is not needed:
+# Every mode runs plain Node scripts, bundled from src/ into
+# artifacts/release; Claude Code is not needed:
 #   all         -> option 1, in this order: src/update-plugins.js, src/php-check.js,
 #                  src/vuln-check.js, src/wp-mails-fetch.js, src/security-check.js
 #                  (all checks), src/dmarc-fetch.js, then the HTML report
@@ -132,6 +133,7 @@ if (Test-Path $configFile) {
   }
 }
 
+$appDir = 'artifacts/release'
 $logDir = Join-Path $repoRoot '.claude\logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $runStart = Get-Date
@@ -143,12 +145,44 @@ function Invoke-NodeScript {
   $logFile = Join-Path $logDir "$runStamp-$LogName.log"
   $script:LogFiles += $logFile
   Write-Output "==> Started: $Title"
+  # Windows PowerShell turns node's stderr into error records; with 'Stop' the
+  # first line would abort the whole run and hide the rest of the message.
+  $ErrorActionPreference = 'Continue'
   & node @NodeArgs 2>&1 |
     ForEach-Object {
       Write-Output "$_"
       Add-Content -Path $logFile -Value "$_" -Encoding utf8
     }
   $script:SkillExit = $LASTEXITCODE
+}
+
+# The scripts run from a bundle that includes their dependencies, so disk
+# cleanup tools may delete node_modules. It is rebuilt (installing them first)
+# only when it is missing or older than the sources.
+function Update-Bundle {
+  $stamp = Join-Path $repoRoot "$appDir/.built"
+  if (Test-Path $stamp) {
+    $built = (Get-Item -Force $stamp).LastWriteTime
+    $newer = @(Get-ChildItem -Path src, scripts, package.json -Recurse -File |
+        Where-Object { $_.LastWriteTime -gt $built })
+    if ($newer.Count -eq 0) { return }
+  }
+
+  $ErrorActionPreference = 'Continue'
+  Write-Host '==> Building the scripts'
+  & node -e "require('esbuild'); require('ssh2')" 2>&1 | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    # ci installs exactly what package-lock.json says; install covers a
+    # missing or outdated lock file.
+    & npm ci --no-audit --no-fund 2>&1 | ForEach-Object { Write-Host "$_" }
+    if ($LASTEXITCODE -ne 0) {
+      & npm install --no-audit --no-fund 2>&1 | ForEach-Object { Write-Host "$_" }
+    }
+  }
+  & node scripts/build.js 2>&1 | ForEach-Object { Write-Host "$_" }
+  if ($LASTEXITCODE -ne 0) {
+    throw 'Could not build the scripts. Run "npm install" and "npm run build".'
+  }
 }
 
 # Runs one step and folds its exit code into the run's exit code.
@@ -161,7 +195,7 @@ function Invoke-Step {
 # security-check.js arguments: optional --only <id>, plus any extra flags.
 function Get-SecurityArgs {
   param([string[]]$Extra = @())
-  $a = @('src/security-check.js') + $Extra
+  $a = @("$appDir/security-check.js") + $Extra
   if ($selectedCheck) { $a += @('--only', $selectedCheck) }
   return $a
 }
@@ -189,17 +223,19 @@ $LogFiles = @()
 $exitCode = 0
 $buildReport = $true
 try {
+  Update-Bundle
+
   if ($Mode -in 'wp', 'all') {
-    Invoke-Step -NodeArgs @('src/update-plugins.js') -LogName 'wp-update' -Title 'Update WordPress sites'
-    Invoke-Step -NodeArgs @('src/php-check.js') -LogName 'php-check' -Title 'Check PHP versions'
-    Invoke-Step -NodeArgs @('src/vuln-check.js') -LogName 'vuln-check' -Title 'Check known vulnerabilities'
-    Invoke-Step -NodeArgs @('src/wp-mails-fetch.js') -LogName 'wp-mails' -Title 'Process WordPress emails'
+    Invoke-Step -NodeArgs @("$appDir/update-plugins.js") -LogName 'wp-update' -Title 'Update WordPress sites'
+    Invoke-Step -NodeArgs @("$appDir/php-check.js") -LogName 'php-check' -Title 'Check PHP versions'
+    Invoke-Step -NodeArgs @("$appDir/vuln-check.js") -LogName 'vuln-check' -Title 'Check known vulnerabilities'
+    Invoke-Step -NodeArgs @("$appDir/wp-mails-fetch.js") -LogName 'wp-mails' -Title 'Process WordPress emails'
   }
   if ($Mode -eq 'dryrun') {
-    Invoke-Step -NodeArgs @('src/update-plugins.js', '--dry-run') -LogName 'wp-check' -Title 'Check WordPress sites'
-    Invoke-Step -NodeArgs @('src/php-check.js', '--dry-run') -LogName 'php-check' -Title 'Check PHP versions'
-    Invoke-Step -NodeArgs @('src/vuln-check.js') -LogName 'vuln-check' -Title 'Check known vulnerabilities'
-    Invoke-Step -NodeArgs @('src/wp-mails-fetch.js', '--dry-run') -LogName 'wp-mails' -Title 'Check WordPress emails'
+    Invoke-Step -NodeArgs @("$appDir/update-plugins.js", '--dry-run') -LogName 'wp-check' -Title 'Check WordPress sites'
+    Invoke-Step -NodeArgs @("$appDir/php-check.js", '--dry-run') -LogName 'php-check' -Title 'Check PHP versions'
+    Invoke-Step -NodeArgs @("$appDir/vuln-check.js") -LogName 'vuln-check' -Title 'Check known vulnerabilities'
+    Invoke-Step -NodeArgs @("$appDir/wp-mails-fetch.js", '--dry-run') -LogName 'wp-mails' -Title 'Check WordPress emails'
   }
   if ($Mode -in 'security', 'all') {
     Invoke-Step -NodeArgs (Get-SecurityArgs) -LogName 'security-check' -Title 'Run security checks'
@@ -212,15 +248,15 @@ try {
     Invoke-Step -NodeArgs (Get-SecurityArgs -Extra @('--accept')) -LogName 'security-baseline' -Title 'Accept current state as security baseline'
   }
   if ($Mode -in 'dmarc', 'all') {
-    Invoke-Step -NodeArgs @('src/dmarc-fetch.js') -LogName 'dmarc-check' -Title 'Process DMARC reports'
+    Invoke-Step -NodeArgs @("$appDir/dmarc-fetch.js") -LogName 'dmarc-check' -Title 'Process DMARC reports'
   }
   if ($Mode -eq 'dmarcdry') {
-    Invoke-Step -NodeArgs @('src/dmarc-fetch.js', '--dry-run') -LogName 'dmarc-check' -Title 'Check DMARC reports'
+    Invoke-Step -NodeArgs @("$appDir/dmarc-fetch.js", '--dry-run') -LogName 'dmarc-check' -Title 'Check DMARC reports'
   }
 
   if ($buildReport) {
     $since = $runStart.ToUniversalTime().ToString('o')
-    $reportPath = & node src/build-report.js --since $since --mode $Mode --logs ($LogFiles -join ',')
+    $reportPath = & node "$appDir/build-report.js" --since $since --mode $Mode --logs ($LogFiles -join ',')
     if ($LASTEXITCODE -eq 0 -and $reportPath -and (Test-Path $reportPath)) {
       Write-Output "==> Report: $reportPath"
       Start-Process $reportPath

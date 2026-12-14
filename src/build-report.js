@@ -15,7 +15,7 @@ const path = require('node:path');
 const { formatTimestamp, timestampSlug } = require('./lib/format');
 const unmatched = require('./lib/unmatched');
 
-const REPORTS_DIR = path.resolve(__dirname, '..', 'reports');
+const REPORTS_DIR = path.join(require('./lib/root').ROOT, 'reports');
 
 function parseArgs(argv) {
   const opts = { since: 0, mode: '', logs: [] };

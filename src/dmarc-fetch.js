@@ -16,7 +16,8 @@ const { timestampSlug } = require('./lib/format');
 const { readConfig } = require('./lib/config');
 const { buildOutput } = require('./parse-dmarc');
 
-const ROOT = path.resolve(__dirname, '..');
+const { parseDryRun } = require('./lib/args');
+const { ROOT } = require('./lib/root');
 const TMP = path.join(ROOT, '.claude', 'tmp', 'dmarc');
 const REPORTS = path.join(ROOT, 'reports');
 
@@ -87,7 +88,7 @@ function narrativeFor(out) {
 }
 
 async function main() {
-  const dryRun = process.argv.includes('--dry-run');
+  const dryRun = parseDryRun(process.argv.slice(2));
   const label = loadLabel();
   const stamp = timestampSlug(new Date());
   const outFile = path.join(REPORTS, `${stamp}-dmarc.json`);

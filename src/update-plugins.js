@@ -43,7 +43,7 @@ const {
   CRITICAL_ERROR_MARKER
 } = require('./lib/ssh');
 
-const ROOT = path.resolve(__dirname, '..');
+const { ROOT } = require('./lib/root');
 const REPORTS_DIR = path.join(ROOT, 'reports');
 // All sites currently share one Hostinger server/user; cap how many run at
 // once to avoid overloading shared hosting.

@@ -66,6 +66,20 @@ over SSH and has WP-CLI available.
    fails is `known-unaligned` (domain status `attention`); one that doesn't match
    any entry is `unknown` (domain status `alert`, possible spoofing).
 
+## Build
+
+The menu runner executes bundled copies of the scripts from `artifacts/release/` (one file per
+`src/*.js`, with its dependencies included), so `node_modules/` can be deleted between runs, for
+example by a disk cleanup tool. The runner builds them by itself, installing the dependencies first
+if needed, when the bundle is missing or older than the sources. To build by hand:
+
+```sh
+npm run build
+```
+
+`config.json`, `sites.json`, `state/` and `reports/` stay in the repo root; the bundle holds no
+settings or credentials. The commands under Usage run from `src/` and need `npm install`.
+
 ## Usage
 
 ```sh
@@ -85,6 +99,9 @@ Each `wp:update` / `wp:check` run writes a timestamped report to `reports/`
 (`<timestamp>-wp-update.md` and `.json`, gitignored) and prints a console
 summary. One site or category failing doesn't stop the others; the process
 exits with code `1` if any site ended up in a non-OK state.
+
+Scripts that change something reject arguments they don't know, so a mistyped `--dry-run` stops
+with an error instead of running for real.
 
 ### Security checks (post-incident)
 
@@ -119,8 +136,8 @@ Optional settings: `security` in `config.json` and per-site fields in `sites.jso
 
 ### Running on demand (menu + HTML report)
 
-`.claude/scripts/run-daily-update.ps1` runs every step as a plain Node script, so Claude Code
-is not needed to run it (it can also be started from Task Scheduler).
+`.claude/scripts/run-daily-update.ps1` runs every step as a plain Node script (the bundled copy,
+see Build), so Claude Code is not needed to run it (it can also be started from Task Scheduler).
 Without arguments it shows a menu; **Enter runs option 1**. Or pass
 `-Mode all|wp|security|secdry|secbaseline|dmarc|dryrun|dmarcdry` (and, with
 `security`/`secdry`/`secbaseline`, `-Check <id>` for a single security check):

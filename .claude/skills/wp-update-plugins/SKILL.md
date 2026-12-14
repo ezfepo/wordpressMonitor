@@ -27,7 +27,7 @@ writes (e.g. `2026-09-30-093000`).
    - If the user asked to only check (no changes): `npm run wp:check`.
    - To target one site: `node src/update-plugins.js --site <name>` (add
      `--dry-run` for check-only).
-2. Run the command from the repo root. It prints a summary and writes two
+2. Run `npm install` first if `node_modules/` is missing. Run the command from the repo root. It prints a summary and writes two
    report files to `reports/`: `<timestamp>-wp-update.md` (summary) and
    `.json` (full detail). Exit code 1 means at least one site failed or was
    unreachable — still continue to the reporting step and include the

@@ -23,16 +23,19 @@
     "security:accept": "node src/security-check.js --accept",
     "headers:apply": "node src/apply-headers.js",
     "dmarc:parse": "node src/parse-dmarc.js",
-    "report": "node src/build-report.js"
+    "report": "node src/build-report.js",
+    "build": "node scripts/build.js"
   },
   "dependencies": {
     "ssh2": "^1.17.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "prettier": "^3.8.3"
   },
   "allowScripts": {
     "cpu-features@0.0.10": true,
-    "ssh2@1.17.0": true
+    "ssh2@1.17.0": true,
+    "esbuild@0.28.2": true
   }
 }

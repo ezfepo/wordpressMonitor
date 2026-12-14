@@ -9,11 +9,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const unmatched = require('./lib/unmatched');
+const { parseDryRun } = require('./lib/args');
 
-const REPORTS = path.resolve(__dirname, '..', 'reports');
+const REPORTS = path.join(require('./lib/root').ROOT, 'reports');
 
 function main() {
-  const dryRun = process.argv.includes('--dry-run');
+  const dryRun = parseDryRun(process.argv.slice(2));
   const files = fs
     .readdirSync(REPORTS)
     .filter(f => /^\d{4}-\d{2}-\d{2}-\d{6}-wp-mails\.json$/.test(f))

@@ -21,7 +21,12 @@ translations (language packs) across all configured sites over SSH + WP-CLI. Nod
   `npm run security:accept` (`--accept`) stores the current state as the new baseline.
 - `npm run prettier` — format the entire repo in place with Prettier (`prettier --write .`).
 
-There is no build, lint, or test tooling configured yet. If you add one, update this file with
+- `npm run build` — bundle `src/` into `artifacts/release/` (see "Running on demand").
+
+Scripts that change something must reject unknown arguments (a mistyped `--dry-run` must never run for
+real); those whose only flag is `--dry-run` use `parseDryRun()` from `src/lib/args.js`.
+
+There is no lint or test tooling configured yet. If you add one, update this file with
 the corresponding commands (e.g. how to run a single test).
 
 ## Plugin updater architecture
@@ -247,6 +252,12 @@ reports (`dmarc`); **Check only** (changes nothing) — 6 Check WordPress sites 
 `security-check.js --accept`; no report is built). When done,
 `src/build-report.js` merges the run's JSON into `reports/<ts>-report.html`, which is opened
 automatically. This replaced the old Gmail-draft report. `npm run report` rebuilds it by hand.
+
+The runner executes the bundles in `artifacts/release/` (`npm run build`, `scripts/build.js`, esbuild:
+one file per `src/*.js` with `ssh2` inlined), so `node_modules/` is disposable (disk cleanup tools may
+delete it). It rebuilds, installing dependencies first if needed, only when the bundle is missing or older
+than `src/`, `scripts/` or `package.json`. Running `src/` directly or through `npm run` still needs
+`npm install`. Resolve repo paths with `ROOT` from `src/lib/root.js`, never from `__dirname`.
 
 - `config.json` (gitignored, template in `config.json.example`) — the **one file** for
   every local setting and credential; every key is optional and falls back to the default

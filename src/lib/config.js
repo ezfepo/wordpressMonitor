@@ -9,7 +9,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { ROOT } = require('./root');
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 function readConfig() {

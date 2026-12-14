@@ -23,7 +23,7 @@ const { timestampSlug } = require('./lib/format');
 const { satisfiesOperator } = require('./lib/version');
 const { runWithConcurrency } = require('./lib/concurrency');
 
-const ROOT = path.resolve(__dirname, '..');
+const { ROOT } = require('./lib/root');
 const REPORTS = path.join(ROOT, 'reports');
 const API_BASE = 'https://www.wpvulnerability.net';
 const REQUEST_TIMEOUT_MS = 15000;

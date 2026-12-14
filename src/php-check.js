@@ -26,7 +26,8 @@ const path = require('node:path');
 const hostinger = require('./lib/hostinger');
 const { timestampSlug } = require('./lib/format');
 
-const ROOT = path.resolve(__dirname, '..');
+const { parseDryRun } = require('./lib/args');
+const { ROOT } = require('./lib/root');
 const REPORTS = path.join(ROOT, 'reports');
 
 function readJson(file) {
@@ -147,7 +148,7 @@ async function checkSite(site, wpUpdate, dryRun) {
 }
 
 async function main() {
-  const dryRun = process.argv.includes('--dry-run');
+  const dryRun = parseDryRun(process.argv.slice(2));
   fs.mkdirSync(REPORTS, { recursive: true });
   const outFile = path.join(REPORTS, `${timestampSlug(new Date())}-php.json`);
 

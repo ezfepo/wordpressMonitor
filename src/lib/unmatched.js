@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { ROOT } = require('./root');
 const STATE_DIR = process.env.WPM_STATE_DIR || path.join(ROOT, 'state');
 const FILE = path.join(STATE_DIR, 'unmatched-mails.json');
 

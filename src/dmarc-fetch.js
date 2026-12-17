@@ -149,7 +149,11 @@ async function main() {
   if (out.failed.length || out.trashFailed.length) process.exitCode = 1;
 }
 
-main().catch(err => {
-  console.error(`dmarc-fetch error: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(`dmarc-fetch error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { loadLabel, narrativeFor };

@@ -615,4 +615,18 @@ function main() {
   console.log(out);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = {
+  parseArgs,
+  esc,
+  latest,
+  collectActions,
+  wpSection,
+  mailsSection,
+  unmatchedSection,
+  dmarcSection,
+  vulnSection,
+  securitySection,
+  buildHtml
+};

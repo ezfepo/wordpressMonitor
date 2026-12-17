@@ -87,6 +87,17 @@ function decodeHeader(value) {
 
 // Parses a raw RFC 822 message into { headers, text } (text/plain preferred,
 // falling back to tag-stripped text/html).
+// Re-applies a replacement until the text stops changing, so removing a tag can't
+// splice its neighbours into a new one (e.g. "<scr<script></script>ipt>").
+function replaceUntilStable(text, re, to) {
+  let prev;
+  do {
+    prev = text;
+    text = text.replace(re, to);
+  } while (text !== prev);
+  return text;
+}
+
 function parseMessage(buf) {
   const { headers } = splitHeaders(buf);
   const parts = collectParts(buf);
@@ -94,16 +105,17 @@ function parseMessage(buf) {
   const html = parts.find(p => p.type === 'text/html' && !p.filename);
   let text = '';
   if (plain) text = plain.data.toString('utf8');
-  else if (html)
-    text = html.data
-      .toString('utf8')
-      .replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')
-      .replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n')
-      .replace(/<[^>]+>/g, '')
+  else if (html) {
+    text = html.data.toString('utf8');
+    text = replaceUntilStable(text, /<(style|script)[\s\S]*?<\/\1>/gi, '');
+    text = replaceUntilStable(text, /<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n');
+    text = replaceUntilStable(text, /<[^>]+>/g, '');
+    text = text
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/[ \t]+/g, ' ')
       .replace(/\n\s*\n+/g, '\n');
+  }
   return { headers, text: text.trim() };
 }
 

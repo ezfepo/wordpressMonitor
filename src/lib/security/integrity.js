@@ -135,7 +135,7 @@ async function pluginChecksums(ctx, findings) {
   const unverifiable = [
     ...new Set(
       [
-        ...res.stderr.matchAll(/checksums for version S+ of plugin ([^s,]+)/g)
+        ...res.stderr.matchAll(/checksums for version \S+ of plugin ([^\s,]+)/g)
       ].map(m => m[1])
     )
   ];

@@ -185,7 +185,19 @@ async function main() {
   if (results.some(r => r.outcome === 'failed')) process.exitCode = 1;
 }
 
-main().catch(err => {
-  console.error(`php-check error: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(`php-check error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = {
+  loadSites,
+  loadLatestWpUpdate,
+  incompatibilityReason,
+  hasAppliedChanges,
+  clearCacheIfChanged,
+  checkSite,
+  main
+};

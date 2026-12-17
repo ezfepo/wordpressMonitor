@@ -253,7 +253,11 @@ async function main() {
   process.exitCode = results.every(r => r.ok) ? 0 : 1;
 }
 
-main().catch(err => {
-  console.error(`apply-headers error: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(`apply-headers error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { buildPolicy, buildBlock, parseArgs };

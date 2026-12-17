@@ -246,7 +246,11 @@ async function main() {
   process.exitCode = rows.some(r => r.severity === 'alert') ? 1 : 0;
 }
 
-main().catch(err => {
-  console.error(`security-check error: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(`security-check error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { parseArgs, processSite, printSummary };

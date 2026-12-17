@@ -24,7 +24,9 @@
     "headers:apply": "node src/apply-headers.js",
     "dmarc:parse": "node src/parse-dmarc.js",
     "report": "node src/build-report.js",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/lib/**/*.js\" --test-coverage-include=\"src/update-plugins.js\" --test-coverage-include=\"src/wp-mails-fetch.js\" --test-coverage-include=\"src/vuln-check.js\" --test-coverage-include=\"src/php-check.js\" --test-coverage-include=\"src/parse-dmarc.js\" --test-coverage-include=\"src/build-report.js\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 \"test/**/*.test.js\""
   },
   "dependencies": {
     "ssh2": "^1.17.0"

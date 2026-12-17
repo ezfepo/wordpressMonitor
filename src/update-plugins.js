@@ -841,7 +841,28 @@ async function main() {
   process.exitCode = anyFailure ? 1 : 0;
 }
 
-main().catch(err => {
-  console.error(`wordpressMonitor error: ${err.message}`);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(`wordpressMonitor error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = {
+  parseArgs,
+  truncateOutput,
+  readPart,
+  readSiteState,
+  translationsFromState,
+  checkCoreUpdate,
+  compareVersions,
+  getPhpVersion,
+  checkPhpCompatibility,
+  checkSiteHealth,
+  checkSecurityHeaders,
+  computeStatus,
+  processSite,
+  describeSecurityHeaders,
+  buildMarkdownReport,
+  emptySection
+};

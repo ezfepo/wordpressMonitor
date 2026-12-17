@@ -26,8 +26,16 @@ translations (language packs) across all configured sites over SSH + WP-CLI. Nod
 Scripts that change something must reject unknown arguments (a mistyped `--dry-run` must never run for
 real); those whose only flag is `--dry-run` use `parseDryRun()` from `src/lib/args.js`.
 
-There is no lint or test tooling configured yet. If you add one, update this file with
-the corresponding commands (e.g. how to run a single test).
+- `npm test` — run the suite with the built-in `node:test` runner (no extra dependencies).
+- `npm run test:coverage` — same, with a coverage gate (lines 90%, branches 85%, functions 90%) over
+  `src/lib/**` and the scripts that have tests. Run one file with `node --test test/<name>.test.js`.
+
+Tests live in `test/` (shared fakes in `test/helpers.js`). SSH is faked with an object whose `exec(cmd, cb)`
+returns an EventEmitter stream; `fetch`, `fs` and `tls` are mocked with `t.mock.method(...)`, so modules must
+call them as properties (`fs.readFileSync(...)`), not destructured. Scripts export their pure functions and
+only run `main()` under `if (require.main === module)` so tests can import them. `WPM_STATE_DIR` redirects
+the baseline/unmatched state files. CI (`.github/workflows/ci.yml`) runs `npm install` (the lockfile is
+gitignored), `npm run test:coverage` and `npm run build`.
 
 ## Plugin updater architecture
 

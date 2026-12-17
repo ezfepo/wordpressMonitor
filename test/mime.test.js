@@ -132,6 +132,18 @@ test('parseMessage: falls back to tag-stripped HTML', () => {
   assert.equal(msg.text, 'Hello world & co\nnext');
 });
 
+test('parseMessage: nested tags cannot rebuild a tag after stripping', () => {
+  const msg = parseMessage(
+    crlf([
+      'Content-Type: text/html',
+      '',
+      '<scr<script>x</script>ipt>alert(1)</scr<script>x</script>ipt>ok<<b>b>i'
+    ])
+  );
+  assert.ok(!/<\/?script/i.test(msg.text));
+  assert.ok(msg.text.includes('ok'));
+});
+
 test('parseMessage: no readable body gives empty text', () => {
   assert.equal(
     parseMessage(crlf(['Content-Type: image/png', '', 'x'])).text,

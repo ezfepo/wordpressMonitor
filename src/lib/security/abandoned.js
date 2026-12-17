@@ -26,6 +26,21 @@ function latestWpUpdate() {
   }
 }
 
+// wordpress.org reports "2026-01-02 3:04pm GMT", which Date cannot parse
+// (a plain Date would make every plugin look freshly updated).
+function parseLastUpdated(raw) {
+  if (!raw) return null;
+  const m = String(raw).match(
+    /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2})\s*([ap]m)\b/i
+  );
+  if (m) {
+    const hour = (Number(m[4]) % 12) + (m[6].toLowerCase() === 'pm' ? 12 : 0);
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], hour, +m[5]));
+  }
+  const when = new Date(String(raw));
+  return Number.isNaN(when.getTime()) ? null : when;
+}
+
 // WordPress.org lookup for one slug:
 // { state: 'ok'|'closed'|'unknown', lastUpdated: Date|null }
 async function lookup(kind, slug) {
@@ -38,14 +53,7 @@ async function lookup(kind, slug) {
   if (!json) throw new Error(`${kind}/${slug}: HTTP ${res.status}`);
   if (json.error === 'closed') return { state: 'closed', lastUpdated: null };
   if (json.error) return { state: 'unknown', lastUpdated: null };
-  const raw = json.last_updated;
-  const when = raw
-    ? new Date(String(raw).replace(/(\d+:\d+[ap]m) GMT/i, '$1 UTC'))
-    : null;
-  return {
-    state: 'ok',
-    lastUpdated: when && !Number.isNaN(when.getTime()) ? when : null
-  };
+  return { state: 'ok', lastUpdated: parseLastUpdated(json.last_updated) };
 }
 
 // Unique slugs across every site are looked up once.
@@ -175,6 +183,7 @@ async function run(ctx) {
 }
 
 module.exports = {
+  parseLastUpdated,
   id: 'abandoned',
   title: 'Abandoned plugins and themes',
   needsSsh: false,

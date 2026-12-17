@@ -339,4 +339,13 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildOutput };
+module.exports = {
+  buildOutput,
+  parseArgs,
+  unzipFirst,
+  extractXml,
+  parseReportXml,
+  loadReportFromFile,
+  classify,
+  main
+};

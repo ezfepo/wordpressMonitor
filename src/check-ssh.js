@@ -53,7 +53,9 @@ function credentialsForSite(site) {
   const { sshPassword, sshKeyPath, sshKeyPassphrase } = site;
   if (sshKeyPath) {
     if (!fs.existsSync(sshKeyPath)) {
-      return { error: `SSH key not found at ${sshKeyPath} (sshKeyPath in sites.json)` };
+      return {
+        error: `SSH key not found at ${sshKeyPath} (sshKeyPath in sites.json)`
+      };
     }
     return {
       credentials: {
@@ -67,7 +69,8 @@ function credentialsForSite(site) {
     return { credentials: { password: sshPassword }, source: 'password' };
   }
   return {
-    error: 'No credentials set: expected sshPassword or sshKeyPath in sites.json'
+    error:
+      'No credentials set: expected sshPassword or sshKeyPath in sites.json'
   };
 }
 
@@ -78,7 +81,10 @@ function checkTcp(host, port) {
     const socket = new net.Socket();
     const timer = setTimeout(() => {
       socket.destroy();
-      resolve({ ok: false, error: `TCP connect timed out after ${TCP_TIMEOUT_MS / 1000}s` });
+      resolve({
+        ok: false,
+        error: `TCP connect timed out after ${TCP_TIMEOUT_MS / 1000}s`
+      });
     }, TCP_TIMEOUT_MS);
 
     socket
@@ -89,7 +95,10 @@ function checkTcp(host, port) {
       })
       .once('error', err => {
         clearTimeout(timer);
-        resolve({ ok: false, error: `${err.code || err.message}: ${err.message}` });
+        resolve({
+          ok: false,
+          error: `${err.code || err.message}: ${err.message}`
+        });
       })
       .connect(port, host);
   });
@@ -127,7 +136,11 @@ function checkSsh(site, credentials) {
 }
 
 async function checkSite(site) {
-  const result = { site: site.name, host: site.sshHost, port: site.sshPort || 22 };
+  const result = {
+    site: site.name,
+    host: site.sshHost,
+    port: site.sshPort || 22
+  };
 
   const tcp = await checkTcp(site.sshHost, result.port);
   result.tcp = tcp.ok ? 'ok' : 'failed';
@@ -167,11 +180,15 @@ async function main() {
     }
   }
 
-  console.log(`wordpressMonitor: validating SSH connectivity for ${sites.length} site(s)...\n`);
+  console.log(
+    `wordpressMonitor: validating SSH connectivity for ${sites.length} site(s)...\n`
+  );
 
   const results = [];
   for (const site of sites) {
-    process.stdout.write(`- ${site.name} (${site.sshHost}:${site.sshPort || 22})... `);
+    process.stdout.write(
+      `- ${site.name} (${site.sshHost}:${site.sshPort || 22})... `
+    );
     const result = await checkSite(site);
     results.push(result);
     if (result.ok) {

@@ -546,4 +546,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { classify };
+module.exports = { classify, findSite, noteBulkChanges };

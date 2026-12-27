@@ -157,8 +157,9 @@ function Invoke-NodeScript {
 }
 
 # The scripts run from a bundle that includes their dependencies, so disk
-# cleanup tools may delete node_modules. It is rebuilt (installing them first)
-# only when it is missing or older than the sources.
+# cleanup tools may delete node_modules. It is rebuilt only when it is missing
+# or older than the sources, installing the dependencies first when they are
+# missing, broken or not the versions package.json asks for.
 function Update-Bundle {
   $stamp = Join-Path $repoRoot "$appDir/.built"
   if (Test-Path $stamp) {
@@ -171,12 +172,25 @@ function Update-Bundle {
   $ErrorActionPreference = 'Continue'
   Write-Host '==> Building the scripts'
   & node -e "require('esbuild'); require('ssh2')" 2>&1 | Out-Null
-  if ($LASTEXITCODE -ne 0) {
+  $depsOk = $LASTEXITCODE -eq 0
+  if ($depsOk) {
+    # Fails when an installed version does not satisfy package.json (e.g. after
+    # pulling a Dependabot update).
+    & npm ls --depth=0 2>&1 | Out-Null
+    $depsOk = $LASTEXITCODE -eq 0
+  }
+  if (-not $depsOk) {
+    Write-Host '==> Installing dependencies (missing or outdated)'
     # ci installs exactly what package-lock.json says; install covers a
-    # missing or outdated lock file.
-    & npm ci --no-audit --no-fund 2>&1 | ForEach-Object { Write-Host "$_" }
+    # missing or outdated lock file. The output of ci is hidden because it prints
+    # its whole help text in that case; a real problem shows up in install too.
+    & npm ci --no-audit --no-fund 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
       & npm install --no-audit --no-fund 2>&1 | ForEach-Object { Write-Host "$_" }
+    }
+    # Stop here: building with old versions would mark the bundle as current.
+    if ($LASTEXITCODE -ne 0) {
+      throw 'Could not install the dependencies. Run "npm install".'
     }
   }
   & node scripts/build.js 2>&1 | ForEach-Object { Write-Host "$_" }

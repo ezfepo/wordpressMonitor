@@ -263,9 +263,9 @@ automatically. This replaced the old Gmail-draft report. `npm run report` rebuil
 
 The runner executes the bundles in `artifacts/release/` (`npm run build`, `scripts/build.js`, esbuild:
 one file per `src/*.js` with `ssh2` inlined), so `node_modules/` is disposable (disk cleanup tools may
-delete it). It rebuilds, installing dependencies first if needed, only when the bundle is missing or older
-than `src/`, `scripts/` or `package.json`. Running `src/` directly or through `npm run` still needs
-`npm install`. Resolve repo paths with `ROOT` from `src/lib/root.js`, never from `__dirname`.
+delete it). It rebuilds only when the bundle is missing or older than `src/`, `scripts/` or `package.json`,
+installing dependencies first when they are missing or don't satisfy `package.json` (`npm ls`).
+Running `src/` directly or through `npm run` still needs `npm install`. Resolve repo paths with `ROOT` from `src/lib/root.js`, never from `__dirname`.
 
 - `config.json` (gitignored, template in `config.json.example`) — the **one file** for
   every local setting and credential; every key is optional and falls back to the default

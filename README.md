@@ -71,7 +71,8 @@ over SSH and has WP-CLI available.
 The menu runner executes bundled copies of the scripts from `artifacts/release/` (one file per
 `src/*.js`, with its dependencies included), so `node_modules/` can be deleted between runs, for
 example by a disk cleanup tool. The runner builds them by itself, installing the dependencies first
-if needed, when the bundle is missing or older than the sources. To build by hand:
+if they are missing or outdated, when the bundle is missing or older than the sources. To build by
+hand:
 
 ```sh
 npm run build

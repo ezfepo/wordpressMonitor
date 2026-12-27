@@ -29,7 +29,7 @@
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/lib/**/*.js\" --test-coverage-include=\"src/update-plugins.js\" --test-coverage-include=\"src/wp-mails-fetch.js\" --test-coverage-include=\"src/vuln-check.js\" --test-coverage-include=\"src/php-check.js\" --test-coverage-include=\"src/parse-dmarc.js\" --test-coverage-include=\"src/build-report.js\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 \"test/**/*.test.js\""
   },
   "dependencies": {
-    "ssh2": "^1.17.0"
+    "ssh2": "^2.0.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

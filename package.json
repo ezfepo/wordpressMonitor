@@ -37,7 +37,7 @@
   },
   "allowScripts": {
     "cpu-features@0.0.10": true,
-    "ssh2@1.17.0": true,
+    "ssh2@2.0.0": true,
     "esbuild@0.28.2": true
   }
 }
